@@ -583,23 +583,11 @@ const getAgency = async (req, res) => {
 // ============================================================
 const createAgency = async (req, res) => {
   try {
-    const {
-      name,
-      slug,
-      description,
-      website,
-      email,
-      phone,
-      address,
-      city_id,
-      country_id,
-      categories,
-      founded_year,
-      team_size,
-      min_project_size,
-      hourly_rate,
-      logo_url,
-      screenshot_url
+    const { 
+      name, slug, description, website, email, phone, 
+      address, city_id, country_id, categories,
+      founded_year, team_size, min_project_size, hourly_rate,
+      logo_url, screenshot_url
     } = req.body;
 
     // Process logo if uploaded
@@ -675,7 +663,6 @@ const createAgency = async (req, res) => {
 
     const agency = result.rows[0];
 
-    // Add categories
     if (categories && categories.length > 0) {
       for (const categoryId of categories) {
         await pool.query(
@@ -687,9 +674,7 @@ const createAgency = async (req, res) => {
       }
     }
 
-    // ============================================================
-    // Send Mailjet notification
-    // ============================================================
+    // ✅ Send Mailjet notification to hello@zaapr.com
     try {
       const [countryRes, cityRes, catRes] = await Promise.all([
         country_id
@@ -705,12 +690,8 @@ const createAgency = async (req, res) => {
               [city_id]
             )
           : Promise.resolve({ rows: [] }),
-
         categories && categories.length > 0
-          ? pool.query(
-              'SELECT name FROM categories WHERE id = ANY($1::int[])',
-              [categories]
-            )
+          ? pool.query('SELECT name FROM categories WHERE id = ANY($1::int[])', [categories])
           : Promise.resolve({ rows: [] })
       ]);
 
@@ -738,9 +719,7 @@ const createAgency = async (req, res) => {
     res.status(201).json(agency);
 
   } catch (error) {
-    res.status(500).json({
-      error: error.message
-    });
+    res.status(500).json({ error: error.message });
   }
 };
 
@@ -753,24 +732,10 @@ const updateAgency = async (req, res) => {
     const { id } = req.params;
 
     const {
-      name,
-      slug,
-      description,
-      website,
-      email,
-      phone,
-      address,
-      city_id,
-      country_id,
-      categories,
-      founded_year,
-      team_size,
-      min_project_size,
-      hourly_rate,
-      logo_url,
-      screenshot_url,
-      is_verified,
-      is_featured
+      name, slug, description, website, email, phone,
+      address, city_id, country_id, categories,
+      founded_year, team_size, min_project_size, hourly_rate,
+      logo_url, screenshot_url, is_verified, is_featured
     } = req.body;
 
     // Process logo if uploaded
